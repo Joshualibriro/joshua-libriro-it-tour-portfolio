@@ -20,7 +20,7 @@ export default function CertificatesSection({ onSelectCertificate }) {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 my-4">
               <div className="space-y-3 max-w-2xl">
                 <p className="text-xs text-term-green">
-                  [verified] serial: {cert.credentialId}
+                  [signed] visited: {cert.companiesVisited.join(", ")}
                 </p>
                 <h3 className="font-display text-4xl sm:text-5xl leading-none text-term-amber text-glow-amber">
                   {cert.title}

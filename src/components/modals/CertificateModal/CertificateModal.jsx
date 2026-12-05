@@ -7,7 +7,8 @@ export default function CertificateModal({ certificate, onClose }) {
     ["Recipient", certificate.recipient],
     ["Issuing body", certificate.issuer],
     ["Date awarded", certificate.date],
-    ["Credential ID", certificate.credentialId],
+    ["Awarded at", certificate.location],
+    ["Companies visited", certificate.companiesVisited.join(", ")],
   ];
 
   return (
@@ -43,7 +44,7 @@ export default function CertificateModal({ certificate, onClose }) {
         </dl>
 
         <div>
-          <h4 className="text-sm text-term-amber mb-2.5">Validated competencies</h4>
+          <h4 className="text-sm text-term-amber mb-2.5">Tour focus areas</h4>
           <ul className="space-y-1 text-sm">
             {certificate.skills.map((skill) => (
               <li key={skill} className="text-term-glow/85">
