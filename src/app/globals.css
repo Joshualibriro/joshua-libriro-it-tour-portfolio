@@ -1,0 +1,339 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+  background-color: #030603;
+  color: #a8ffc8;
+}
+
+body {
+  background-color: #030603;
+  color: #a8ffc8;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid #3dff7f;
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #030603;
+}
+::-webkit-scrollbar-thumb {
+  background: #14361f;
+  border: 1px solid #2f8f52;
+}
+
+/* ---------- Phosphor glow ---------- */
+.text-glow {
+  text-shadow: 0 0 6px rgba(61, 255, 127, 0.55), 0 0 18px rgba(61, 255, 127, 0.25);
+}
+.text-glow-amber {
+  text-shadow: 0 0 6px rgba(255, 179, 71, 0.55), 0 0 18px rgba(255, 179, 71, 0.2);
+}
+.box-glow {
+  box-shadow: 0 0 0 1px rgba(61, 255, 127, 0.15), 0 0 30px rgba(61, 255, 127, 0.08),
+    inset 0 0 40px rgba(61, 255, 127, 0.03);
+}
+
+/* ---------- CRT overlay: scanlines + vignette + flicker ---------- */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.22) 3px,
+      rgba(0, 0, 0, 0) 4px
+    ),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+  animation: crt-flicker 6s infinite steps(1);
+}
+.crt-overlay::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18vh;
+  background: linear-gradient(to bottom, transparent, rgba(61, 255, 127, 0.045), transparent);
+  animation: crt-roll 7s linear infinite;
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 0.86; }
+  42% { opacity: 1; }
+  77% { opacity: 0.92; }
+  78% { opacity: 1; }
+}
+@keyframes crt-roll {
+  from { top: -20vh; }
+  to { top: 110vh; }
+}
+
+/* ---------- Glitch text (set data-text to the same string) ---------- */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.glitch::before {
+  color: #ff2d55;
+  transform: translate(-2px, 0);
+  mix-blend-mode: screen;
+  animation: glitch-a 3.2s infinite steps(1);
+}
+.glitch::after {
+  color: #00e5ff;
+  transform: translate(2px, 0);
+  mix-blend-mode: screen;
+  animation: glitch-b 3.2s infinite steps(1);
+}
+@keyframes glitch-a {
+  0%, 86%, 100% { clip-path: inset(100% 0 0 0); }
+  87% { clip-path: inset(10% 0 62% 0); transform: translate(-4px, -1px); }
+  89% { clip-path: inset(55% 0 20% 0); transform: translate(3px, 1px); }
+  91% { clip-path: inset(30% 0 45% 0); transform: translate(-2px, 0); }
+  93% { clip-path: inset(100% 0 0 0); }
+}
+@keyframes glitch-b {
+  0%, 87%, 100% { clip-path: inset(100% 0 0 0); }
+  88% { clip-path: inset(70% 0 5% 0); transform: translate(4px, 1px); }
+  90% { clip-path: inset(15% 0 70% 0); transform: translate(-3px, -1px); }
+  92% { clip-path: inset(40% 0 35% 0); transform: translate(2px, 0); }
+  94% { clip-path: inset(100% 0 0 0); }
+}
+
+/* ---------- Blinking block cursor ---------- */
+.cursor-block {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ---------- Brand logo animation ---------- */
+.logo-scan {
+  animation: logo-scan 2.6s linear infinite;
+}
+@keyframes logo-scan {
+  from { transform: translateY(0); opacity: 0.9; }
+  to { transform: translateY(46px); opacity: 0.1; }
+}
+.logo-cursor {
+  animation: blink 1s steps(1) infinite;
+}
+.logo-split-r {
+  animation: logo-split-r 3.4s infinite steps(1);
+}
+.logo-split-c {
+  animation: logo-split-c 3.4s infinite steps(1);
+}
+@keyframes logo-split-r {
+  0%, 82%, 100% { opacity: 0; transform: translate(0, 0); }
+  83% { opacity: 0.9; transform: translate(-3px, 1px); }
+  85% { opacity: 0.9; transform: translate(2px, -1px); }
+  87% { opacity: 0.9; transform: translate(-1px, 0); }
+  88% { opacity: 0; }
+}
+@keyframes logo-split-c {
+  0%, 82%, 100% { opacity: 0; transform: translate(0, 0); }
+  83% { opacity: 0.9; transform: translate(3px, -1px); }
+  85% { opacity: 0.9; transform: translate(-2px, 1px); }
+  87% { opacity: 0.9; transform: translate(1px, 0); }
+  88% { opacity: 0; }
+}
+.logo-core {
+  animation: logo-jitter 3.4s infinite steps(1);
+}
+@keyframes logo-jitter {
+  0%, 82%, 100% { transform: translate(0, 0); }
+  84% { transform: translate(1px, 0); }
+  86% { transform: translate(-1px, 0); }
+}
+/* ---------- Screen transitions ---------- */
+.crt-on {
+  animation: crt-on 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes crt-on {
+  0% { transform: scale(1, 0.01); filter: brightness(3); opacity: 0.4; }
+  55% { transform: scale(1, 1.03); filter: brightness(1.6); opacity: 1; }
+  100% { transform: scale(1, 1); filter: brightness(1); }
+}
+.crt-off {
+  animation: crt-off 0.55s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+@keyframes crt-off {
+  0% { transform: scale(1, 1); filter: brightness(1); }
+  55% { transform: scale(1, 0.004); filter: brightness(4); }
+  100% { transform: scale(0, 0.004); filter: brightness(6); opacity: 0; }
+}
+
+.access-flash {
+  animation: access-flash 0.9s steps(1) both;
+}
+@keyframes access-flash {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  20% { opacity: 0.2; }
+  30%, 100% { opacity: 1; }
+}
+
+/* ---------- Logo: extra motion ---------- */
+/* Monogram re-draws itself like it is being typed onto the screen */
+.logo-draw path {
+  stroke-dasharray: 60;
+  animation: logo-draw 7s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+.logo-draw path + path {
+  animation-delay: 0.25s;
+}
+@keyframes logo-draw {
+  0% { stroke-dashoffset: 60; }
+  14%, 100% { stroke-dashoffset: 0; }
+}
+/* Dashed targeting ring spinning behind the screen */
+.logo-ring {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: logo-spin 9s linear infinite;
+}
+.logo-ring-rev {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: logo-spin 14s linear infinite reverse;
+}
+@keyframes logo-spin {
+  to { transform: rotate(360deg); }
+}
+/* Corner brackets lock on: push out, snap back */
+.logo-brackets {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: bracket-lock 2.6s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+@keyframes bracket-lock {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.09); opacity: 0.45; }
+  55% { transform: scale(0.97); opacity: 1; }
+}
+/* Hover: the glitch goes into overdrive */
+.brand-logo:hover .logo-split-r,
+.brand-logo:hover .logo-split-c,
+.brand-logo:hover .logo-core {
+  animation-duration: 0.5s;
+}
+.brand-logo:hover .logo-ring {
+  animation-duration: 2s;
+}
+
+/* ---------- Background: extra motion ---------- */
+.bg-grid-drift {
+  animation: grid-drift 5s linear infinite;
+}
+@keyframes grid-drift {
+  from { background-position: 0 0; }
+  to { background-position: 28px 56px; }
+}
+/* Vertical scan beam sweeping across the screen */
+.bg-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 140px;
+  background: linear-gradient(90deg, transparent, rgba(61, 255, 127, 0.07), transparent);
+  border-right: 1px solid rgba(61, 255, 127, 0.18);
+  animation: beam-sweep 11s linear infinite;
+}
+@keyframes beam-sweep {
+  from { left: -160px; }
+  to { left: 100%; }
+}
+/* Hex fragments floating upward */
+.bg-float {
+  position: absolute;
+  bottom: -2rem;
+  white-space: nowrap;
+  animation: float-up linear infinite;
+}
+@keyframes float-up {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(-110vh); opacity: 0; }
+}
+/* Pulsing glow spots */
+.bg-pulse {
+  animation: bg-pulse 6s ease-in-out infinite;
+}
+@keyframes bg-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.15); }
+}
+
+/* ---------- Reduced motion ----------
+   Windows "Animation effects: off" turns this on. Keep the ambient logo and
+   background motion (slowed down) but drop flashes, glitches and screen zooms. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .glitch::before,
+  .glitch::after {
+    display: none;
+  }
+  .crt-overlay {
+    animation: none;
+  }
+  .crt-on {
+    animation: fade-in 0.3s ease-out both;
+  }
+  .crt-off {
+    animation: fade-out 0.4s ease-in forwards;
+  }
+  .access-flash {
+    animation: fade-in 0.4s ease-out both;
+  }
+  .logo-split-r,
+  .logo-split-c,
+  .logo-core {
+    animation: none;
+  }
+  .logo-ring,
+  .logo-ring-rev,
+  .bg-beam,
+  .bg-grid-drift {
+    animation-duration: 30s;
+  }
+  .bg-float {
+    animation-duration: 40s !important;
+  }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
