@@ -2,7 +2,24 @@ import { GALLERY_FILTERS, GALLERY_ITEMS } from "@/data/galleryItems";
 import SectionHeader from "@/components/ui/SectionHeader/SectionHeader";
 
 export const isPldt = (item) => item.category.startsWith("PLDT");
-const flagFor = (tab) => (tab === "All" ? "--all" : `--${tab.split(",")[0].toLowerCase().replace(/\s+/g, "-")}`);
+// Background for a gallery header: the photo under a dark fade when there is one, otherwise a terminal grid.
+export const gridBackground = (item, gridAlpha = 0.08) => {
+  const line = isPldt(item) ? `rgba(255,179,71,${gridAlpha})` : `rgba(61,255,127,${gridAlpha})`;
+  return {
+    backgroundImage: `linear-gradient(rgba(3,6,3,0.2), rgba(3,6,3,0.95)), repeating-linear-gradient(90deg, ${line} 0 1px, transparent 1px 22px), repeating-linear-gradient(0deg, ${line} 0 1px, transparent 1px 22px)`,
+  };
+};
+
+export const galleryBackground = (item) =>
+  item.image
+    ? {
+        backgroundImage: `linear-gradient(rgba(3,6,3,0.05), rgba(3,6,3,0.35) 45%, rgba(3,6,3,0.95)), url("${item.image}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center 40%",
+      }
+    : gridBackground(item);
+
+const flagFor =(tab) => (tab === "All" ? "--all" : `--${tab.split(",")[0].toLowerCase().replace(/\s+/g, "-")}`);
 
 // Filterable photo gallery. Clicking a card calls onOpenItem(indexInGalleryItems).
 export default function GallerySection({ galleryFilter, onFilterChange, onOpenItem }) {
@@ -49,13 +66,7 @@ export default function GallerySection({ galleryFilter, onFilterChange, onOpenIt
             >
               <div
                 className="relative h-52 p-5 flex flex-col justify-between border-b border-term-line"
-                style={{
-                  backgroundImage: `linear-gradient(rgba(3,6,3,0.2), rgba(3,6,3,0.95)), repeating-linear-gradient(90deg, ${
-                    amber ? "rgba(255,179,71,0.08)" : "rgba(61,255,127,0.08)"
-                  } 0 1px, transparent 1px 22px), repeating-linear-gradient(0deg, ${
-                    amber ? "rgba(255,179,71,0.08)" : "rgba(61,255,127,0.08)"
-                  } 0 1px, transparent 1px 22px)`,
-                }}
+                style={galleryBackground(item)}
               >
                 <div className="flex items-center justify-between text-xs">
                   <span className={`${accent} border border-current px-2 py-0.5`}>{item.badge}</span>

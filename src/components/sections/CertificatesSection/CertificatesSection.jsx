@@ -36,9 +36,19 @@ export default function CertificatesSection({ onSelectCertificate }) {
                 </dl>
               </div>
 
-              <span className="shrink-0 px-4 py-2 border border-term-amber/60 text-term-amber text-sm group-hover:bg-term-amber group-hover:text-term-void transition-colors">
-                [ Inspect credential ]
-              </span>
+              <div className="shrink-0 flex flex-col items-stretch gap-3 md:w-72">
+                {cert.image && (
+                  <img
+                    src={cert.image}
+                    alt={cert.imageAlt ?? cert.title}
+                    loading="lazy"
+                    className="w-full aspect-[4/3] object-cover border border-term-amber/40 group-hover:border-term-amber transition-colors"
+                  />
+                )}
+                <span className="text-center px-4 py-2 border border-term-amber/60 text-term-amber text-sm group-hover:bg-term-amber group-hover:text-term-void transition-colors">
+                  [ Inspect credential ]
+                </span>
+              </div>
             </div>
 
             <p className="text-xs text-term-amber/80">-----END CERTIFICATE-----</p>

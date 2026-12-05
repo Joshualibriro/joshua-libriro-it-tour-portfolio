@@ -1,5 +1,5 @@
 export const DEFAULT_PROFILE_PHOTO =
-  "/images/Messenger_creation_3DDA548A-F372-4D6A-8D16-E36F6AE1F296.jpeg";
+  "/images/profile.jpg";
 
 export const TECH_STACK = [
   "Next.js",

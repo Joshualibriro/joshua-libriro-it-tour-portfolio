@@ -43,7 +43,7 @@ export default function AboutPage({ photo, photoError, onPhotoError, onPhotoUplo
                     src={photo}
                     alt="Joshua Libriro"
                     onError={onPhotoError}
-                    className="w-full h-full object-cover grayscale contrast-125"
+                    className="w-full h-full object-cover object-[center_65%] grayscale contrast-125"
                   />
                   {/* Phosphor tint + scanlines */}
                   <div className="absolute inset-0 bg-term-green mix-blend-multiply opacity-80" aria-hidden="true" />
@@ -63,7 +63,7 @@ export default function AboutPage({ photo, photoError, onPhotoError, onPhotoUplo
                   <p className="mt-1 text-xs text-term-dim">
                     Add it at{" "}
                     <code className="text-term-green break-all">
-                      public/images/Messenger_creation_3DDA548A-F372-4D6A-8D16-E36F6AE1F296.jpeg
+                      public/images/profile.jpg
                     </code>{" "}
                     or upload one below.
                   </p>

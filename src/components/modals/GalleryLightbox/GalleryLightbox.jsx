@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { GALLERY_ITEMS } from "@/data/galleryItems";
 import ModalShell from "@/components/ui/ModalShell/ModalShell";
-import { isPldt } from "@/components/sections/GallerySection/GallerySection";
+import { gridBackground, isPldt } from "@/components/sections/GallerySection/GallerySection";
 
 // Lightbox for a gallery item. Supports Escape and left/right arrow keys.
 export default function GalleryLightbox({ index, onChangeIndex, onClose }) {
@@ -31,16 +31,18 @@ export default function GalleryLightbox({ index, onChangeIndex, onClose }) {
       onClose={onClose}
       bodyClassName=""
     >
+      {item.image && (
+        <img
+          key={`${item.id}-photo`}
+          src={item.image}
+          alt={item.imageAlt ?? item.title}
+          className="crt-on block w-full max-h-[60vh] object-contain bg-term-void border-b border-term-line"
+        />
+      )}
       <div
         key={item.id}
-        className="crt-on h-56 p-6 sm:p-8 flex flex-col justify-between border-b border-term-line"
-        style={{
-          backgroundImage: `linear-gradient(rgba(3,6,3,0.15), rgba(3,6,3,0.95)), repeating-linear-gradient(90deg, ${
-            amber ? "rgba(255,179,71,0.1)" : "rgba(61,255,127,0.1)"
-          } 0 1px, transparent 1px 22px), repeating-linear-gradient(0deg, ${
-            amber ? "rgba(255,179,71,0.1)" : "rgba(61,255,127,0.1)"
-          } 0 1px, transparent 1px 22px)`,
-        }}
+        className={`crt-on ${item.image ? "" : "h-56 "}p-6 sm:p-8 flex flex-col justify-between gap-4 border-b border-term-line`}
+        style={gridBackground(item, 0.1)}
       >
         <span className={`self-start text-xs border border-current px-2 py-0.5 ${amber ? "text-term-amber" : "text-term-green"}`}>
           {item.badge}

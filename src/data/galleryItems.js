@@ -10,6 +10,8 @@ export const GALLERY_ITEMS = [
       "Industry immersion session at Jairosoft, INC exploring agile software workflows, modern frontend architecture, and collaborative product engineering.",
     accent: "from-cyan-500/20 via-blue-600/20 to-slate-900",
     badge: "Software Engineering",
+    image: "/images/jairosoft-visit.jpg",
+    imageAlt: "Group photo of the IT tour participants outside the Jairosoft JIT building",
   },
   {
     id: "pldt-vitro-visit",
@@ -22,6 +24,8 @@ export const GALLERY_ITEMS = [
       "Guided technical walkthrough of PLDT VITRO, INC showcasing redundant power architecture, precision cooling, network operations, and physical security protocols.",
     accent: "from-indigo-500/20 via-purple-600/20 to-slate-900",
     badge: "Data Center Infrastructure",
+    image: "/images/pldt-vitro-visit.jpg",
+    imageAlt: "IT tour participants seated in the PLDT InnoLab briefing room",
   },
 ];
 

@@ -23,6 +23,16 @@ export default function CertificateModal({ certificate, onClose }) {
           </div>
         </div>
 
+        {certificate.image && (
+          <a href={certificate.image} target="_blank" rel="noopener noreferrer" className="block" title="Open full size">
+            <img
+              src={certificate.image}
+              alt={certificate.imageAlt ?? certificate.title}
+              className="w-full border border-term-amber/40 hover:border-term-amber transition-colors"
+            />
+          </a>
+        )}
+
         <dl className="p-4 border border-term-line bg-term-void/80 space-y-2 text-sm">
           {rows.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
