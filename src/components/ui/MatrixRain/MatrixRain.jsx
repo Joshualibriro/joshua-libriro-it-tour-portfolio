@@ -32,12 +32,16 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
     });
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Full-screen ambient rain: drawing at 1x is far cheaper on high-DPI
+      // screens (a quarter of the pixels at 2x) and looks the same behind content.
+      const dpr = 1;
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // The film's code is mirrored. Flip the whole canvas once here instead of
+      // flipping every glyph: column order is random, so the result is the same.
+      ctx.setTransform(-dpr, 0, 0, dpr, width * dpr, 0);
       rows = Math.ceil(height / fontSize);
       const count = Math.ceil(width / fontSize);
       columns = Array.from({ length: count }, () => newColumn(false));
@@ -62,27 +66,21 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
           const fade = 1 - k / col.length;
 
           if (k === 0) {
+            // Leading glyph: a faint green copy just behind it stands in for a
+            // glow, instead of shadowBlur (which is slow on canvas).
+            ctx.fillStyle = "rgba(0,255,65,0.35)";
+            ctx.fillText(glyph, x - 1, row * fontSize - 1);
             ctx.fillStyle = "#f2fff4";
-            ctx.shadowColor = "#00ff41";
-            ctx.shadowBlur = 8;
           } else {
-            ctx.shadowBlur = 0;
             ctx.fillStyle =
               k < 3 ? `rgba(160,255,180,${fade})` : `rgba(0,${Math.round(143 + 112 * fade)},${Math.round(17 + 48 * fade)},${fade})`;
           }
-
-          // The film's code is mirrored; flip each glyph horizontally.
-          ctx.save();
-          ctx.translate(x + fontSize, row * fontSize);
-          ctx.scale(-1, 1);
-          ctx.fillText(glyph, 0, 0);
-          ctx.restore();
+          ctx.fillText(glyph, x, row * fontSize);
         }
 
         col.y += col.speed;
         if (head - col.length > rows) columns[i] = newColumn(true);
       }
-      ctx.shadowBlur = 0;
     };
 
     // With reduced motion the rain still falls, just three times slower.
@@ -96,13 +94,22 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
       rafId = requestAnimationFrame(loop);
     };
 
+    // Rebuilding the columns on every resize event is costly (and phones fire
+    // one each time the address bar shows or hides), so wait until it settles.
+    let resizeTimer = 0;
+    const onResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 150);
+    };
+
     resize();
     rafId = requestAnimationFrame(loop);
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      clearTimeout(resizeTimer);
+      window.removeEventListener("resize", onResize);
     };
   }, [fontSize, speed]);
 

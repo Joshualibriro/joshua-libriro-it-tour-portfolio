@@ -25,7 +25,7 @@ export default function CursorTrail() {
     let last = null;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = width * dpr;
@@ -42,7 +42,7 @@ export default function CursorTrail() {
           vx: (Math.random() - 0.5) * (spread / 20),
           vy: Math.random() * 0.6 + 0.2,
           char: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
-          size: 10 + Math.random() * 8,
+          size: 10 + 2 * Math.floor(Math.random() * 5), // 10-18px in steps, so few font changes
           born: performance.now(),
           amber: Math.random() > 0.88,
         });
@@ -75,12 +75,12 @@ export default function CursorTrail() {
       if (path.length > 1) {
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
+        ctx.shadowColor = "#00ff41";
+        ctx.shadowBlur = 10;
         for (let i = 1; i < path.length; i++) {
           const age = (now - path[i].t) / 260;
           ctx.strokeStyle = `rgba(0,255,65,${(1 - age) * 0.7})`;
           ctx.lineWidth = (1 - age) * 3 + 0.5;
-          ctx.shadowColor = "#00ff41";
-          ctx.shadowBlur = 10;
           ctx.beginPath();
           ctx.moveTo(path[i - 1].x, path[i - 1].y);
           ctx.lineTo(path[i].x, path[i].y);
@@ -88,7 +88,10 @@ export default function CursorTrail() {
         }
       }
 
-      // Glyph particles
+      // Glyph particles. No shadowBlur here: with up to 220 particles, a blur
+      // per glyph was the main cost of the trail. The font is set only on change.
+      ctx.shadowBlur = 0;
+      let font = "";
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         const age = (now - p.born) / LIFE_MS;
@@ -100,9 +103,8 @@ export default function CursorTrail() {
         p.y += p.vy;
         if (Math.random() > 0.9) p.char = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
         const color = p.amber ? "228,255,233" : "0,255,65";
-        ctx.font = `${p.size}px monospace`;
-        ctx.shadowColor = `rgb(${color})`;
-        ctx.shadowBlur = 8;
+        const nextFont = `${p.size}px monospace`;
+        if (nextFont !== font) ctx.font = font = nextFont;
         ctx.fillStyle = age < 0.12 ? "rgba(230,255,238,1)" : `rgba(${color},${1 - age})`;
         ctx.fillText(p.char, p.x, p.y);
       }

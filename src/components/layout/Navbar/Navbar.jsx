@@ -15,7 +15,7 @@ export default function Navbar({
     PAGE_IDS.includes(id) ? activePage === id : activePage === "tour" && activeSection === id;
 
   return (
-    <header className="sticky top-0 z-50 bg-term-void/75 backdrop-blur-md border-b border-term-green/15">
+    <header className="sticky top-0 z-50 bg-term-void/90 border-b border-term-green/15">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <button
           onClick={() => onNavigate("hero")}

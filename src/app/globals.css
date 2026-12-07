@@ -204,10 +204,14 @@ html.theme-switching *::after {
 .crt-overlay::after {
   content: "";
   position: absolute;
+  top: 0;
   left: 0;
   right: 0;
   height: 18vh;
   background: linear-gradient(to bottom, transparent, rgb(var(--term-green) / 0.045), transparent);
+  /* Moved with transform (GPU-composited) rather than `top`, which made the
+     browser redo layout and paint on every frame. */
+  will-change: transform;
   animation: crt-roll 7s linear infinite;
 }
 
@@ -219,8 +223,8 @@ html.theme-switching *::after {
   78% { opacity: 1; }
 }
 @keyframes crt-roll {
-  from { top: -20vh; }
-  to { top: 110vh; }
+  from { transform: translateY(-20vh); }
+  to { transform: translateY(110vh); }
 }
 
 /* ---------- Glitch text (set data-text to the same string) ---------- */
