@@ -176,7 +176,9 @@ export default function ProjectTabs({ projects }) {
             return (
               <button
                 key={p.id}
-                ref={(el) => (tabRefs.current[i] = el)}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
                 id={`project-tab-${p.id}`}
                 role="tab"
                 type="button"
