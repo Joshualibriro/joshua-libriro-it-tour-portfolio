@@ -45,15 +45,20 @@ export default function ProjectsSection() {
                     </li>
                   ))}
                 </ul>
-                {project.link && (
-                  <a
-                    href={project.link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-term-green hover:underline"
-                  >
-                    {project.link.label} &gt;
-                  </a>
+                {project.links?.length > 0 && (
+                  <div className="flex flex-wrap gap-4">
+                    {project.links.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-term-green hover:underline"
+                      >
+                        {link.label} &gt;
+                      </a>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
