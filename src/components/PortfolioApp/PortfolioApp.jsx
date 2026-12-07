@@ -62,6 +62,29 @@ export default function PortfolioApp() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [activePage]);
 
+  // Sections (all but the hero, which has its own intro) slide in the first
+  // time they scroll into view. Skipped when the visitor prefers less motion.
+  useEffect(() => {
+    if (activePage !== "tour") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const sections = document.querySelectorAll("main > section:not(#hero)");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.05 }
+    );
+    sections.forEach((section) => {
+      section.classList.add("reveal");
+      observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, [activePage]);
+
   const navigateToSection = (sectionId) => {
     setMobileMenuOpen(false);
     if (PAGE_IDS.includes(sectionId)) {

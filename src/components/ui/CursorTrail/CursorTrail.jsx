@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CANVAS_COLORS, getTheme, THEME_EVENT } from "@/lib/theme";
 
 const GLYPHS = "01アイウエオカキクケコ<>/{}[]#$JL";
 const LIFE_MS = 750;
@@ -8,6 +9,7 @@ const MAX_PARTICLES = 220;
 
 // Glowing glyph trail that follows the mouse (laptop/PC) and fingers (phone/tablet).
 // A tap or click also fires a small burst. The canvas never blocks clicks or scrolling.
+// Colours follow the site theme (dark green, no glow, in light mode).
 export default function CursorTrail() {
   const canvasRef = useRef(null);
 
@@ -68,6 +70,7 @@ export default function CursorTrail() {
 
     const draw = () => {
       const now = performance.now();
+      const c = CANVAS_COLORS[getTheme()];
       ctx.clearRect(0, 0, width, height);
 
       // Glowing line through the most recent points
@@ -75,11 +78,11 @@ export default function CursorTrail() {
       if (path.length > 1) {
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        ctx.shadowColor = "#00ff41";
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = `rgb(${c.green})`;
+        ctx.shadowBlur = c.glow ? 10 : 0;
         for (let i = 1; i < path.length; i++) {
           const age = (now - path[i].t) / 260;
-          ctx.strokeStyle = `rgba(0,255,65,${(1 - age) * 0.7})`;
+          ctx.strokeStyle = `rgba(${c.green},${(1 - age) * 0.7})`;
           ctx.lineWidth = (1 - age) * 3 + 0.5;
           ctx.beginPath();
           ctx.moveTo(path[i - 1].x, path[i - 1].y);
@@ -102,10 +105,10 @@ export default function CursorTrail() {
         p.x += p.vx;
         p.y += p.vy;
         if (Math.random() > 0.9) p.char = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        const color = p.amber ? "228,255,233" : "0,255,65";
+        const color = p.amber ? c.amber : c.green;
         const nextFont = `${p.size}px monospace`;
         if (nextFont !== font) ctx.font = font = nextFont;
-        ctx.fillStyle = age < 0.12 ? "rgba(230,255,238,1)" : `rgba(${color},${1 - age})`;
+        ctx.fillStyle = age < 0.12 ? `rgb(${c.flash})` : `rgba(${color},${1 - age})`;
         ctx.fillText(p.char, p.x, p.y);
       }
       ctx.shadowBlur = 0;
@@ -153,8 +156,16 @@ export default function CursorTrail() {
       last = null;
     };
 
+    const onThemeChange = () => {
+      if (running) {
+        cancelAnimationFrame(rafId);
+        draw();
+      }
+    };
+
     resize();
     window.addEventListener("resize", resize);
+    window.addEventListener(THEME_EVENT, onThemeChange);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
@@ -165,6 +176,7 @@ export default function CursorTrail() {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
+      window.removeEventListener(THEME_EVENT, onThemeChange);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointerleave", onPointerLeave);

@@ -60,11 +60,11 @@ export default function LoadingScreen({ onComplete }) {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black font-mono overflow-hidden" onClick={skip} role="status" aria-live="polite">
+    <div data-theme="dark" className="fixed inset-0 z-[100] bg-black font-mono overflow-hidden" onClick={skip} role="status" aria-live="polite">
       <div className={`absolute inset-0 ${phase === "exit" ? "crt-off" : ""}`}>
         {phase !== "type" && (
           <div className="absolute inset-0 rain-flood">
-            <MatrixRain fontSize={20} speed={45} />
+            <MatrixRain fontSize={20} speed={45} theme="dark" />
           </div>
         )}
 

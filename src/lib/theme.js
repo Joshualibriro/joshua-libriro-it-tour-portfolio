@@ -10,15 +10,171 @@ export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${
 export const getTheme = () =>
   typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
-export function setTheme(theme) {
-  const root = document.documentElement;
-  root.classList.add("theme-switching");
-  root.dataset.theme = theme;
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {}
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
-  window.setTimeout(() => root.classList.remove("theme-switching"), 400);
+}
+
+let activeBeam = null;
+let activeSwitchTimer = 0;
+
+function clearBeam(target) {
+  if (target) {
+    target.remove();
+    if (activeBeam === target) activeBeam = null;
+    return;
+  }
+  if (activeBeam) {
+    activeBeam.remove();
+    activeBeam = null;
+  }
+}
+
+// Switch theme. In browsers with View Transitions (and motion allowed), a CRT
+// phosphor scan-beam sweeps across the viewport to reveal the new palette while
+// the toggle icon morphs in sync. Otherwise the palette cross-fades with a scan
+// sweep, or switches immediately when reduced motion is preferred.
+export function setTheme(theme, _origin, onApply) {
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  clearBeam();
+  window.clearTimeout(activeSwitchTimer);
+
+  if (reduceMotion) {
+    applyTheme(theme);
+    onApply?.();
+    return;
+  }
+
+  const direction = theme === "dark" ? "down" : "up";
+
+  if (document.startViewTransition) {
+    root.dataset.themeVt = "1";
+
+    const beam = document.createElement("div");
+    beam.className = "theme-sweep-beam";
+    beam.dataset.direction = direction;
+    beam.setAttribute("aria-hidden", "true");
+
+    let transition;
+    try {
+      transition = document.startViewTransition(() => {
+        applyTheme(theme);
+        onApply?.();
+        document.body.appendChild(beam);
+        activeBeam = beam;
+      });
+    } catch {
+      delete root.dataset.themeVt;
+      clearBeam(beam);
+      applyTheme(theme);
+      onApply?.();
+      return;
+    }
+
+    const duration = 580;
+    const sweepEasing = "cubic-bezier(0.4, 0, 0.2, 1)";
+
+    transition.ready
+      .then(() => {
+        const vh = window.innerHeight;
+        const goingDown = direction === "down";
+
+        root.animate(
+          {
+            clipPath: goingDown
+              ? ["inset(0 0 100% 0)", "inset(0 0 0% 0)"]
+              : ["inset(100% 0 0 0)", "inset(0% 0 0 0)"],
+            filter: goingDown
+              ? ["brightness(1.22) contrast(1.06)", "brightness(1) contrast(1)"]
+              : ["brightness(1.14)", "brightness(1)"],
+          },
+          { duration, easing: sweepEasing, fill: "both", pseudoElement: "::view-transition-new(root)" }
+        );
+
+        root.animate(
+          { filter: ["brightness(1)", "brightness(0.78)"] },
+          { duration, easing: sweepEasing, fill: "both", pseudoElement: "::view-transition-old(root)" }
+        );
+
+        const fromY = goingDown ? -65 : vh - 31;
+        const toY = goingDown ? vh - 65 : -31;
+
+        root.animate(
+          { transform: [`translateY(${fromY}px)`, `translateY(${toY}px)`] },
+          { duration, easing: sweepEasing, fill: "both", pseudoElement: "::view-transition-new(theme-sweep)" }
+        );
+
+        root.animate(
+          { opacity: [0, 1, 1, 0], offset: [0, 0.08, 0.86, 1] },
+          { duration, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(theme-sweep)" }
+        );
+
+        try {
+          root.animate(
+            {
+              transform: ["rotate(0deg) scale(1)", "rotate(90deg) scale(0.25)"],
+              opacity: [1, 0],
+            },
+            {
+              duration: 300,
+              easing: "cubic-bezier(0.4, 0, 1, 1)",
+              fill: "both",
+              pseudoElement: "::view-transition-old(theme-icon)",
+            }
+          );
+          root.animate(
+            {
+              transform: ["rotate(-90deg) scale(0.25)", "rotate(0deg) scale(1)"],
+              opacity: [0, 1],
+            },
+            {
+              duration: 440,
+              delay: 80,
+              easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+              fill: "both",
+              pseudoElement: "::view-transition-new(theme-icon)",
+            }
+          );
+        } catch {
+          // Icon pseudo-elements are optional if the toggle is not mounted.
+        }
+      })
+      .catch(() => {
+        clearBeam(beam);
+        delete root.dataset.themeVt;
+      });
+
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        clearBeam(beam);
+        delete root.dataset.themeVt;
+      });
+
+    return;
+  }
+
+  // Fallback for browsers without View Transitions
+  root.classList.add("theme-switching");
+  applyTheme(theme);
+  onApply?.();
+
+  const beam = document.createElement("div");
+  beam.className = "theme-sweep-beam theme-sweep-fallback";
+  beam.dataset.direction = direction;
+  beam.setAttribute("aria-hidden", "true");
+  document.body.appendChild(beam);
+  activeBeam = beam;
+
+  activeSwitchTimer = window.setTimeout(() => {
+    root.classList.remove("theme-switching");
+    clearBeam(beam);
+  }, 520);
 }
 
 // Colors for the canvas effects (matrix rain, cursor trail), as "R,G,B" strings.

@@ -93,6 +93,164 @@ html.theme-switching *::after {
     inset 0 0 40px rgb(var(--term-green) / 0.03);
 }
 
+/* ---------- Background rain strength per theme ---------- */
+.rain-layer {
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
+}
+[data-theme="light"] .rain-layer {
+  opacity: 0.28;
+}
+
+/* ---------- Theme switch: CRT phosphor scan-beam + icon swap ----------
+   lib/theme.js drives the clip-path, scan-beam and icon animations via WAAPI;
+   disable the browser's default cross-fades so only our animations run. */
+::view-transition-group(root) {
+  z-index: 1;
+}
+::view-transition-group(theme-icon) {
+  z-index: 2;
+}
+::view-transition-group(theme-sweep) {
+  z-index: 3;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(theme-sweep),
+::view-transition-new(theme-sweep),
+::view-transition-old(theme-icon),
+::view-transition-new(theme-icon) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Captured snapshot of ThemeToggle icon: isolate it cleanly and freeze CSS
+   child transitions during capture so the new snapshot shows the target icon. */
+html[data-theme-vt] .theme-toggle-icon {
+  view-transition-name: theme-icon;
+}
+html[data-theme-vt] .theme-toggle-svg,
+html[data-theme-vt] .theme-toggle-svg * {
+  transition: none !important;
+}
+
+/* Glowing CRT phosphor scan-beam swept across the viewport on theme change. */
+.theme-sweep-beam {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 96px;
+  pointer-events: none;
+  z-index: 9999;
+  view-transition-name: theme-sweep;
+  will-change: transform, opacity;
+}
+.theme-sweep-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgb(0 255 65 / 0.14) 2px 4px
+  );
+  opacity: 0.7;
+}
+/* Entering dark mode: beam sweeps top -> bottom, laser core at y = 64..66px */
+.theme-sweep-beam[data-direction="down"] {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 255 65 / 0.12) 40%,
+    rgb(0 255 65 / 0.45) 63%,
+    rgb(242 255 244 / 0.98) 66.5%,
+    rgb(0 255 65 / 0.9) 68.5%,
+    rgb(0 255 65 / 0.25) 76%,
+    transparent 100%
+  );
+}
+/* Entering light mode: beam sweeps bottom -> top, laser core at y = 30..32px */
+.theme-sweep-beam[data-direction="up"] {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 180 65 / 0.22) 24%,
+    rgb(0 160 55 / 0.85) 31%,
+    rgb(255 255 255 / 0.98) 33%,
+    rgb(0 160 55 / 0.42) 37%,
+    rgb(0 122 42 / 0.1) 60%,
+    transparent 100%
+  );
+}
+.theme-sweep-beam[data-direction="up"]::before {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgb(0 122 42 / 0.1) 2px 4px
+  );
+}
+
+/* Fallback CSS sweep for browsers without View Transitions */
+.theme-sweep-fallback[data-direction="down"] {
+  animation: theme-sweep-down 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.theme-sweep-fallback[data-direction="up"] {
+  animation: theme-sweep-up 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes theme-sweep-down {
+  0% { transform: translateY(-65px); opacity: 0; }
+  10% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(calc(100vh - 65px)); opacity: 0; }
+}
+@keyframes theme-sweep-up {
+  0% { transform: translateY(calc(100vh - 31px)); opacity: 0; }
+  10% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(-31px); opacity: 0; }
+}
+
+/* ThemeToggle button click pulse */
+@keyframes theme-toggle-ring {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.theme-toggle-ring {
+  animation: theme-toggle-ring 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* ---------- Sections slide in as they scroll into view ----------
+   PortfolioApp adds .reveal (only when JavaScript runs and motion is allowed)
+   and .is-visible once the section enters the screen. Children stagger in. */
+.reveal > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+.reveal.is-visible > :nth-child(2) { transition-delay: 0.08s; }
+.reveal.is-visible > :nth-child(3) { transition-delay: 0.16s; }
+.reveal.is-visible > :nth-child(n + 4) { transition-delay: 0.24s; }
+
+/* ---------- Cards lift and glow on hover (mouse only) ---------- */
+@media (hover: hover) {
+  .hover-lift {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    border-color: rgb(var(--term-green) / 0.6);
+    box-shadow: 0 0 0 1px rgb(var(--term-green) / 0.3), 0 8px 30px rgb(var(--term-green) / 0.15);
+  }
+}
+
 /* ---------- Projects: Chrome-style browser tabs ---------- */
 .chrome-strip {
   scrollbar-width: none;
@@ -464,6 +622,18 @@ html.theme-switching *::after {
   }
   .matrix-resolve {
     animation: fade-in 0.3s ease-out both;
+  }
+  .hover-lift:hover {
+    transform: none;
+  }
+  .theme-toggle-ring,
+  .theme-sweep-fallback {
+    animation: none;
+    display: none;
+  }
+  .theme-toggle-svg,
+  .theme-toggle-svg * {
+    transition: none !important;
   }
 }
 @keyframes fade-in {

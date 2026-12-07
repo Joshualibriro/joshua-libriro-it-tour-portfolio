@@ -1,9 +1,10 @@
 import BrandLogo from "@/components/ui/BrandLogo/BrandLogo";
+import ThemeToggle from "@/components/ui/ThemeToggle/ThemeToggle";
 import { NAV_ITEMS, PAGE_IDS } from "@/data/navigation";
 
-// Sticky navigation: logo + name on the left, a menu button on the right on
-// every screen size. The menu drops down below the bar; the current page is
-// marked with a ">" caret.
+// Sticky navigation: logo + name on the left; theme switch and menu button on
+// the right, on every screen size. The menu drops down below the bar; the
+// current page is marked with a ">" caret.
 export default function Navbar({
   activePage,
   activeSection,
@@ -28,29 +29,33 @@ export default function Navbar({
           </span>
         </button>
 
-        {/* Menu Button */}
-        <button
-          onClick={onToggleMobileMenu}
-          className="w-9 h-9 flex flex-col items-center justify-center gap-[5px] text-term-green"
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileMenuOpen}
-        >
-          <span
-            className={`block h-px w-5 bg-current transition-transform duration-200 ${
-              mobileMenuOpen ? "translate-y-[6px] rotate-45" : ""
-            }`}
-          />
-          <span
-            className={`block h-px w-5 bg-current transition-opacity duration-200 ${
-              mobileMenuOpen ? "opacity-0" : ""
-            }`}
-          />
-          <span
-            className={`block h-px w-5 bg-current transition-transform duration-200 ${
-              mobileMenuOpen ? "-translate-y-[6px] -rotate-45" : ""
-            }`}
-          />
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+
+          {/* Menu Button */}
+          <button
+            onClick={onToggleMobileMenu}
+            className="w-9 h-9 flex flex-col items-center justify-center gap-[5px] text-term-green"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+          >
+            <span
+              className={`block h-px w-5 bg-current transition-transform duration-200 ${
+                mobileMenuOpen ? "translate-y-[6px] rotate-45" : ""
+              }`}
+            />
+            <span
+              className={`block h-px w-5 bg-current transition-opacity duration-200 ${
+                mobileMenuOpen ? "opacity-0" : ""
+              }`}
+            />
+            <span
+              className={`block h-px w-5 bg-current transition-transform duration-200 ${
+                mobileMenuOpen ? "-translate-y-[6px] -rotate-45" : ""
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* Dropdown Menu (kept to the page width on wide screens) */}

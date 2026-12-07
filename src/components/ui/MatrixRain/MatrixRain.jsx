@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CANVAS_COLORS, getTheme, THEME_EVENT } from "@/lib/theme";
 
 // Half-width katakana, digits and a few Latin glyphs, like the film's code.
 const GLYPHS = "ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ012345789Z:・.\"=*+-<>¦|";
@@ -8,7 +9,9 @@ const pick = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
 // Canvas digital rain. Each column falls at its own speed with a white-hot
 // leading glyph; trail glyphs fade to deep green and occasionally mutate in place.
-export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }) {
+// Colours follow the site theme (pale paper with dark green code in light mode),
+// unless `theme` pins one, as the intro screen does.
+export default function MatrixRain({ className = "", fontSize = 16, speed = 55, theme }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -47,8 +50,9 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
       columns = Array.from({ length: count }, () => newColumn(false));
     };
 
-    const draw = () => {
-      ctx.fillStyle = "#000";
+    const draw = (advance = true) => {
+      const c = CANVAS_COLORS[theme || getTheme()];
+      ctx.fillStyle = `rgb(${c.bg})`;
       ctx.fillRect(0, 0, width, height);
       ctx.font = `${fontSize}px "MS Gothic", "Hiragino Kaku Gothic Pro", monospace`;
       ctx.textBaseline = "top";
@@ -61,25 +65,26 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
         for (let k = 0; k < col.length; k++) {
           const row = head - k;
           if (row < 0 || row > rows) continue;
-          if (Math.random() > 0.985) col.glyphs[row] = pick();
+          if (advance && Math.random() > 0.985) col.glyphs[row] = pick();
           const glyph = col.glyphs[row];
           const fade = 1 - k / col.length;
 
           if (k === 0) {
             // Leading glyph: a faint green copy just behind it stands in for a
             // glow, instead of shadowBlur (which is slow on canvas).
-            ctx.fillStyle = "rgba(0,255,65,0.35)";
+            ctx.fillStyle = `rgba(${c.green},0.35)`;
             ctx.fillText(glyph, x - 1, row * fontSize - 1);
-            ctx.fillStyle = "#f2fff4";
+            ctx.fillStyle = `rgb(${c.head})`;
           } else {
-            ctx.fillStyle =
-              k < 3 ? `rgba(160,255,180,${fade})` : `rgba(0,${Math.round(143 + 112 * fade)},${Math.round(17 + 48 * fade)},${fade})`;
+            ctx.fillStyle = k < 3 ? `rgba(${c.near},${fade})` : c.trail(fade);
           }
           ctx.fillText(glyph, x, row * fontSize);
         }
 
-        col.y += col.speed;
-        if (head - col.length > rows) columns[i] = newColumn(true);
+        if (advance) {
+          col.y += col.speed;
+          if (head - col.length > rows) columns[i] = newColumn(true);
+        }
       }
     };
 
@@ -88,7 +93,7 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
 
     const loop = (t) => {
       if (t - last > frameMs) {
-        draw();
+        draw(true);
         last = t;
       }
       rafId = requestAnimationFrame(loop);
@@ -102,16 +107,23 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
       resizeTimer = setTimeout(resize, 150);
     };
 
+    // Repaint synchronously on theme change so View Transitions captures the new palette.
+    const onThemeChange = () => {
+      if (!theme) draw(false);
+    };
+
     resize();
     rafId = requestAnimationFrame(loop);
     window.addEventListener("resize", onResize);
+    window.addEventListener(THEME_EVENT, onThemeChange);
 
     return () => {
       cancelAnimationFrame(rafId);
       clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener(THEME_EVENT, onThemeChange);
     };
-  }, [fontSize, speed]);
+  }, [fontSize, speed, theme]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className={`block w-full h-full ${className}`} />;
 }

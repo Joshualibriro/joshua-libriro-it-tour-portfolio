@@ -9,7 +9,7 @@ export default function SkillsSection() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {SKILL_GROUPS.map((group) => (
-          <div key={group.category} className="border border-term-line bg-term-panel/90 p-5 box-glow">
+          <div key={group.category} className="border border-term-line bg-term-panel/90 p-5 box-glow hover-lift">
             <h3 className="text-term-green text-sm font-semibold mb-3">{group.category}</h3>
             <ul className="space-y-1 text-sm">
               {group.items.map((skill) => (
