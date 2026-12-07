@@ -2,20 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- Theme palettes ----------
+   Colors are stored as "R G B" channels so Tailwind's opacity modifiers
+   (bg-term-void/80, ...) keep working. Dark is the default; the inline
+   script in layout.js sets data-theme="light" before first paint. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --term-void: 0 0 0;
+  --term-panel: 1 8 3;
+  --term-line: 13 59 26;
+  --term-dim: 0 143 17;
+  --term-green: 0 255 65;
+  --term-glow: 157 255 176;
+  --term-amber: 228 255 233;
+  --term-red: 255 59 59;
+  --term-head: 242 255 244; /* leading glyph of the rain */
+  --glow-1: 0.55;           /* text-glow strength */
+  --glow-2: 0.25;
+  --scan: 0.22;             /* scanline darkness */
+  --vignette: 0.55;
+  --blend: screen;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --term-void: 240 246 238;
+  --term-panel: 250 253 248;
+  --term-line: 184 212 190;
+  --term-dim: 74 118 84;
+  --term-green: 0 122 42;
+  --term-glow: 22 54 32;
+  --term-amber: 6 30 14;
+  --term-red: 196 28 28;
+  --term-head: 6 30 14;
+  --glow-1: 0.18;
+  --glow-2: 0;
+  --scan: 0.05;
+  --vignette: 0.12;
+  --blend: multiply;
+}
+
 html {
   scroll-behavior: smooth;
-  background-color: #030603;
-  color: #a8ffc8;
+  background-color: rgb(var(--term-void));
+  color: rgb(var(--term-glow));
 }
 
 body {
-  background-color: #030603;
-  color: #a8ffc8;
+  background-color: rgb(var(--term-void));
+  color: rgb(var(--term-glow));
   overflow-x: hidden;
 }
 
+/* Smooth palette swap when the toggle is pressed (class added briefly by ThemeToggle) */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease,
+    fill 0.35s ease, stroke 0.35s ease !important;
+}
+
 :focus-visible {
-  outline: 2px solid #3dff7f;
+  outline: 2px solid rgb(var(--term-green));
   outline-offset: 2px;
 }
 
@@ -23,23 +72,25 @@ body {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #030603;
+  background: rgb(var(--term-void));
 }
 ::-webkit-scrollbar-thumb {
-  background: #14361f;
-  border: 1px solid #2f8f52;
+  background: rgb(var(--term-line));
+  border: 1px solid rgb(var(--term-dim));
 }
 
 /* ---------- Phosphor glow ---------- */
 .text-glow {
-  text-shadow: 0 0 6px rgba(61, 255, 127, 0.55), 0 0 18px rgba(61, 255, 127, 0.25);
+  text-shadow: 0 0 6px rgb(var(--term-green) / var(--glow-1)),
+    0 0 18px rgb(var(--term-green) / var(--glow-2));
 }
 .text-glow-amber {
-  text-shadow: 0 0 6px rgba(255, 179, 71, 0.55), 0 0 18px rgba(255, 179, 71, 0.2);
+  text-shadow: 0 0 6px rgb(var(--term-amber) / var(--glow-1)),
+    0 0 18px rgb(var(--term-amber) / var(--glow-2));
 }
 .box-glow {
-  box-shadow: 0 0 0 1px rgba(61, 255, 127, 0.15), 0 0 30px rgba(61, 255, 127, 0.08),
-    inset 0 0 40px rgba(61, 255, 127, 0.03);
+  box-shadow: 0 0 0 1px rgb(var(--term-green) / 0.15), 0 0 30px rgb(var(--term-green) / 0.08),
+    inset 0 0 40px rgb(var(--term-green) / 0.03);
 }
 
 /* ---------- CRT overlay: scanlines + vignette + flicker ---------- */
@@ -52,10 +103,10 @@ body {
       to bottom,
       rgba(0, 0, 0, 0) 0px,
       rgba(0, 0, 0, 0) 2px,
-      rgba(0, 0, 0, 0.22) 3px,
+      rgb(0 0 0 / var(--scan)) 3px,
       rgba(0, 0, 0, 0) 4px
     ),
-    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgb(0 0 0 / var(--vignette)) 100%);
   animation: crt-flicker 6s infinite steps(1);
 }
 .crt-overlay::after {
@@ -64,7 +115,7 @@ body {
   left: 0;
   right: 0;
   height: 18vh;
-  background: linear-gradient(to bottom, transparent, rgba(61, 255, 127, 0.045), transparent);
+  background: linear-gradient(to bottom, transparent, rgb(var(--term-green) / 0.045), transparent);
   animation: crt-roll 7s linear infinite;
 }
 
@@ -94,15 +145,15 @@ body {
   overflow: hidden;
 }
 .glitch::before {
-  color: #ff2d55;
+  color: rgb(var(--term-green));
   transform: translate(-2px, 0);
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--blend);
   animation: glitch-a 3.2s infinite steps(1);
 }
 .glitch::after {
-  color: #00e5ff;
+  color: rgb(var(--term-amber));
   transform: translate(2px, 0);
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--blend);
   animation: glitch-b 3.2s infinite steps(1);
 }
 @keyframes glitch-a {
@@ -248,48 +299,36 @@ body {
   animation-duration: 2s;
 }
 
-/* ---------- Background: extra motion ---------- */
-.bg-grid-drift {
-  animation: grid-drift 5s linear infinite;
+/* ---------- Intro: rain floods in ---------- */
+.rain-flood {
+  animation: rain-flood 0.9s ease-out both;
 }
-@keyframes grid-drift {
-  from { background-position: 0 0; }
-  to { background-position: 28px 56px; }
+@keyframes rain-flood {
+  from { opacity: 0; filter: brightness(2.5); }
+  to { opacity: 1; filter: brightness(1); }
 }
-/* Vertical scan beam sweeping across the screen */
-.bg-beam {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 140px;
-  background: linear-gradient(90deg, transparent, rgba(61, 255, 127, 0.07), transparent);
-  border-right: 1px solid rgba(61, 255, 127, 0.18);
-  animation: beam-sweep 11s linear infinite;
+
+/* ---------- Decoding headline: unresolved glyphs ---------- */
+.decode-noise {
+  color: rgb(var(--term-dim));
+  text-shadow: none;
 }
-@keyframes beam-sweep {
-  from { left: -160px; }
-  to { left: 100%; }
+
+/* ---------- Pills ---------- */
+.pill {
+  display: inline-block;
+  width: 1.5em;
+  height: 0.7em;
+  border-radius: 999px;
+  vertical-align: middle;
 }
-/* Hex fragments floating upward */
-.bg-float {
-  position: absolute;
-  bottom: -2rem;
-  white-space: nowrap;
-  animation: float-up linear infinite;
+.pill-red {
+  background: linear-gradient(180deg, #ff6b6b, #c40000);
+  box-shadow: 0 0 10px rgba(255, 40, 40, 0.6);
 }
-@keyframes float-up {
-  0% { transform: translateY(0); opacity: 0; }
-  10% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { transform: translateY(-110vh); opacity: 0; }
-}
-/* Pulsing glow spots */
-.bg-pulse {
-  animation: bg-pulse 6s ease-in-out infinite;
-}
-@keyframes bg-pulse {
-  0%, 100% { opacity: 0.25; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.15); }
+.pill-blue {
+  background: linear-gradient(180deg, #6bb6ff, #0040c4);
+  box-shadow: 0 0 10px rgba(40, 120, 255, 0.6);
 }
 
 /* ---------- Reduced motion ----------
@@ -321,13 +360,11 @@ body {
     animation: none;
   }
   .logo-ring,
-  .logo-ring-rev,
-  .bg-beam,
-  .bg-grid-drift {
+  .logo-ring-rev {
     animation-duration: 30s;
   }
-  .bg-float {
-    animation-duration: 40s !important;
+  .rain-flood {
+    animation: fade-in 0.4s ease-out both;
   }
 }
 @keyframes fade-in {
@@ -336,4 +373,59 @@ body {
 }
 @keyframes fade-out {
   to { opacity: 0; }
+}
+
+/* Curriculum Vitae print layout: only the CV document, in black on white. */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #cv-document,
+  #cv-document * {
+    visibility: visible;
+  }
+  #cv-document {
+    position: absolute;
+    inset: 0 0 auto 0;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  #cv-document,
+  #cv-document * {
+    color: #111 !important;
+    text-shadow: none !important;
+    border-color: #999 !important;
+  }
+  #cv-document h1 {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 26pt;
+  }
+  #cv-document a {
+    text-decoration: none;
+  }
+  .cv-entry {
+    break-inside: avoid;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}
+@media print {
+  /* Remove the space the site chrome would leave above the CV. */
+  header.sticky,
+  footer,
+  .cv-toolbar {
+    display: none !important;
+  }
+  main:has(#cv-document) {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
 }

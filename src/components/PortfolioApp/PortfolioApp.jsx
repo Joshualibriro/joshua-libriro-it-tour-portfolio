@@ -12,14 +12,17 @@ import HeroSection from "@/components/sections/HeroSection/HeroSection";
 import JournalSection from "@/components/sections/JournalSection/JournalSection";
 import CertificatesSection from "@/components/sections/CertificatesSection/CertificatesSection";
 import GallerySection from "@/components/sections/GallerySection/GallerySection";
+import SkillsSection from "@/components/sections/SkillsSection/SkillsSection";
+import ProjectsSection from "@/components/sections/ProjectsSection/ProjectsSection";
 
 import AboutPage from "@/components/pages/AboutPage/AboutPage";
+import ResumePage from "@/components/pages/ResumePage/ResumePage";
 
 import JournalModal from "@/components/modals/JournalModal/JournalModal";
 import CertificateModal from "@/components/modals/CertificateModal/CertificateModal";
 import GalleryLightbox from "@/components/modals/GalleryLightbox/GalleryLightbox";
 
-import { TOUR_SECTION_IDS } from "@/data/navigation";
+import { PAGE_IDS, TOUR_SECTION_IDS } from "@/data/navigation";
 import { DEFAULT_PROFILE_PHOTO } from "@/data/profile";
 
 // Top-level client component: owns shared state and wires the pieces together.
@@ -61,8 +64,8 @@ export default function PortfolioApp() {
 
   const navigateToSection = (sectionId) => {
     setMobileMenuOpen(false);
-    if (sectionId === "about") {
-      setActivePage("about");
+    if (PAGE_IDS.includes(sectionId)) {
+      setActivePage(sectionId);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -104,6 +107,8 @@ export default function PortfolioApp() {
           onPhotoUpload={handlePhotoUpload}
           onBack={() => navigateToSection("hero")}
         />
+      ) : activePage === "resume" ? (
+        <ResumePage onBack={() => navigateToSection("hero")} />
       ) : (
         <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-20">
           <HeroSection onNavigate={navigateToSection} ready={!isLoading} />
@@ -112,6 +117,8 @@ export default function PortfolioApp() {
             onSearchChange={setSearchQuery}
             onReadEntry={setSelectedJournal}
           />
+          <SkillsSection />
+          <ProjectsSection />
           <CertificatesSection onSelectCertificate={setSelectedCertificate} />
           <GallerySection
             galleryFilter={galleryFilter}

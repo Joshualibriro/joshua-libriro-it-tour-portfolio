@@ -9,14 +9,15 @@ module.exports = {
     extend: {
       colors: {
         term: {
-          void: "#030603",
-          panel: "#07100a",
-          line: "#14361f",
-          dim: "#2f8f52",
-          green: "#3dff7f",
-          glow: "#a8ffc8",
-          amber: "#ffb347",
-          red: "#ff4d6d",
+          // Channels live in globals.css so light/dark can swap them.
+          void: "rgb(var(--term-void) / <alpha-value>)",
+          panel: "rgb(var(--term-panel) / <alpha-value>)",
+          line: "rgb(var(--term-line) / <alpha-value>)",
+          dim: "rgb(var(--term-dim) / <alpha-value>)",
+          green: "rgb(var(--term-green) / <alpha-value>)",
+          glow: "rgb(var(--term-glow) / <alpha-value>)",
+          amber: "rgb(var(--term-amber) / <alpha-value>)",
+          red: "rgb(var(--term-red) / <alpha-value>)",
         },
       },
       fontFamily: {

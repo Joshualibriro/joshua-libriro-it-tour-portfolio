@@ -77,9 +77,9 @@ export default function CursorTrail() {
         ctx.lineJoin = "round";
         for (let i = 1; i < path.length; i++) {
           const age = (now - path[i].t) / 260;
-          ctx.strokeStyle = `rgba(61,255,127,${(1 - age) * 0.7})`;
+          ctx.strokeStyle = `rgba(0,255,65,${(1 - age) * 0.7})`;
           ctx.lineWidth = (1 - age) * 3 + 0.5;
-          ctx.shadowColor = "#3dff7f";
+          ctx.shadowColor = "#00ff41";
           ctx.shadowBlur = 10;
           ctx.beginPath();
           ctx.moveTo(path[i - 1].x, path[i - 1].y);
@@ -99,7 +99,7 @@ export default function CursorTrail() {
         p.x += p.vx;
         p.y += p.vy;
         if (Math.random() > 0.9) p.char = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        const color = p.amber ? "255,179,71" : "61,255,127";
+        const color = p.amber ? "228,255,233" : "0,255,65";
         ctx.font = `${p.size}px monospace`;
         ctx.shadowColor = `rgb(${color})`;
         ctx.shadowBlur = 8;

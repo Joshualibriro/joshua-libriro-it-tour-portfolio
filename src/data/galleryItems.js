@@ -1,3 +1,6 @@
+// Tour photos. To add one, place the image in public/images/ and add an entry
+// below; `category` decides which filter tab it appears under (tabs are built
+// automatically). Categories starting with "PLDT" use the amber accent.
 export const GALLERY_ITEMS = [
   {
     id: "jairosoft-visit",
@@ -29,4 +32,4 @@ export const GALLERY_ITEMS = [
   },
 ];
 
-export const GALLERY_FILTERS = ["All", "Jairosoft, INC", "PLDT VITRO, INC"];
+export const GALLERY_FILTERS = ["All", ...new Set(GALLERY_ITEMS.map((item) => item.category))];

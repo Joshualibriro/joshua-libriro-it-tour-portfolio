@@ -4,7 +4,7 @@ import SectionHeader from "@/components/ui/SectionHeader/SectionHeader";
 export const isPldt = (item) => item.category.startsWith("PLDT");
 // Background for a gallery header: the photo under a dark fade when there is one, otherwise a terminal grid.
 export const gridBackground = (item, gridAlpha = 0.08) => {
-  const line = isPldt(item) ? `rgba(255,179,71,${gridAlpha})` : `rgba(61,255,127,${gridAlpha})`;
+  const line = isPldt(item) ? `rgba(228,255,233,${gridAlpha})` : `rgba(0,255,65,${gridAlpha})`;
   return {
     backgroundImage: `linear-gradient(rgba(3,6,3,0.2), rgba(3,6,3,0.95)), repeating-linear-gradient(90deg, ${line} 0 1px, transparent 1px 22px), repeating-linear-gradient(0deg, ${line} 0 1px, transparent 1px 22px)`,
   };

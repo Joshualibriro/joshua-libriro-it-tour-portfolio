@@ -16,37 +16,49 @@ const SPECS = [
   ["date", "2026-11-25"],
 ];
 
-function useTypewriter(text, ready, speed = 38, startDelay = 250) {
-  const [count, setCount] = useState(0);
+const NOISE = "ｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789";
+
+// Each character cycles through random glyphs, then locks in, left to right.
+function useDecode(text, ready, stepMs = 45, startDelay = 250) {
+  const [resolved, setResolved] = useState(0);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!ready) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setCount(text.length);
+      setResolved(text.length);
       return;
     }
     let id;
     const start = setTimeout(() => {
       id = setInterval(() => {
-        setCount((c) => {
-          if (c >= text.length) {
+        setTick((t) => t + 1);
+        setResolved((r) => {
+          if (r >= text.length) {
             clearInterval(id);
-            return c;
+            return r;
           }
-          return c + 1;
+          return r + (Math.random() > 0.35 ? 1 : 0);
         });
-      }, speed);
+      }, stepMs);
     }, startDelay);
     return () => {
       clearTimeout(start);
       clearInterval(id);
     };
-  }, [text, ready, speed, startDelay]);
-  return { shown: text.slice(0, count), done: count >= text.length };
+  }, [text, ready, stepMs, startDelay]);
+
+  const done = resolved >= text.length;
+  const noise = text
+    .slice(resolved, resolved + 6)
+    .split("")
+    .map((c, i) => (c === " " ? " " : NOISE[(tick * 7 + i * 13 + resolved) % NOISE.length]))
+    .join("");
+  return { shown: text.slice(0, resolved), noise: done ? "" : noise, done };
 }
 
 // Hero / overview: a typed headline next to a neofetch-style profile readout.
 export default function HeroSection({ onNavigate, ready = true }) {
-  const { shown, done } = useTypewriter(HEADLINE, ready);
+  const { shown, noise, done } = useDecode(HEADLINE, ready);
 
   return (
     <section id="hero" className="scroll-mt-24">
@@ -61,7 +73,8 @@ export default function HeroSection({ onNavigate, ready = true }) {
               <span className="sr-only">{HEADLINE}</span>
               <span aria-hidden="true">
                 {shown}
-                <span className={`cursor-block ml-1 ${done ? "" : "!animate-none"}`} />
+                <span className="decode-noise">{noise}</span>
+                {done && <span className="cursor-block ml-1" />}
               </span>
             </h1>
 
@@ -69,7 +82,7 @@ export default function HeroSection({ onNavigate, ready = true }) {
               A digital portfolio by <span className="text-term-green">Joshua Libriro</span> with
               technical reflections, a verified certificate, and photos from our educational
               visits to <span className="text-term-green">Jairosoft, INC</span> and{" "}
-              <span className="text-term-amber">PLDT VITRO, INC</span>.
+              <span className="text-term-green">PLDT VITRO, INC</span>.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -77,13 +90,21 @@ export default function HeroSection({ onNavigate, ready = true }) {
                 onClick={() => onNavigate("journal")}
                 className="px-4 py-2 bg-term-green text-term-void font-semibold text-sm hover:bg-term-glow transition-colors"
               >
-                [ Read the journal ]
+                <span className="pill pill-red mr-2" aria-hidden="true" />
+                Read the journal
               </button>
               <button
                 onClick={() => onNavigate("about")}
                 className="px-4 py-2 border border-term-green/50 text-term-green text-sm hover:bg-term-green/10 transition-colors"
               >
-                [ About me ]
+                <span className="pill pill-blue mr-2" aria-hidden="true" />
+                About me
+              </button>
+              <button
+                onClick={() => onNavigate("resume")}
+                className="px-4 py-2 border border-term-line text-term-glow/85 text-sm hover:border-term-green/50 hover:text-term-green transition-colors"
+              >
+                View CV
               </button>
             </div>
           </div>
@@ -106,7 +127,7 @@ export default function HeroSection({ onNavigate, ready = true }) {
                   </div>
                 ))}
                 <div className="flex gap-1 pt-2" aria-hidden="true">
-                  {["#3dff7f", "#2f8f52", "#14361f", "#ffb347", "#ff4d6d", "#a8ffc8"].map((c) => (
+                  {["#f2fff4", "#9dffb0", "#00ff41", "#008f11", "#0d3b1a", "#003b00"].map((c) => (
                     <span key={c} className="w-4 h-3" style={{ background: c }} />
                   ))}
                 </div>

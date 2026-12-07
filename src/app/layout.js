@@ -1,5 +1,6 @@
 import { JetBrains_Mono, VT323 } from "next/font/google";
 import "./globals.css";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
@@ -22,7 +23,16 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`dark ${mono.variable} ${display.variable}`}>
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${mono.variable} ${display.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Applies the saved light/dark choice before first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="bg-term-void text-term-glow font-mono antialiased selection:bg-term-green selection:text-term-void">
         {children}
       </body>

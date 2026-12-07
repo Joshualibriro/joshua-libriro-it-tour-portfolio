@@ -1,5 +1,5 @@
 import BrandLogo from "@/components/ui/BrandLogo/BrandLogo";
-import { NAV_ITEMS } from "@/data/navigation";
+import { NAV_ITEMS, PAGE_IDS } from "@/data/navigation";
 
 // Sticky navigation: logo + name on the left, plain links on the right.
 // The current page is marked with a glowing underline and a ">" caret.
@@ -11,7 +11,7 @@ export default function Navbar({
   onNavigate,
 }) {
   const isActive = (id) =>
-    id === "about" ? activePage === "about" : activePage === "tour" && activeSection === id;
+    PAGE_IDS.includes(id) ? activePage === id : activePage === "tour" && activeSection === id;
 
   return (
     <header className="sticky top-0 z-50 bg-term-void/75 backdrop-blur-md border-b border-term-green/15">
@@ -28,7 +28,7 @@ export default function Navbar({
         </button>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Main">
+        <nav className="hidden lg:flex items-center gap-6" aria-label="Main">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.id);
             return (
@@ -49,7 +49,7 @@ export default function Navbar({
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 right-0 -bottom-[1px] h-px bg-term-green shadow-[0_0_8px_#3dff7f] origin-left transition-transform duration-300 ${
+                  className={`absolute left-0 right-0 -bottom-[1px] h-px bg-term-green shadow-[0_0_8px_#00ff41] origin-left transition-transform duration-300 ${
                     active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-50"
                   }`}
                 />
@@ -61,7 +61,7 @@ export default function Navbar({
         {/* Mobile Menu Button */}
         <button
           onClick={onToggleMobileMenu}
-          className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-[5px] text-term-green"
+          className="lg:hidden w-9 h-9 flex flex-col items-center justify-center gap-[5px] text-term-green"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
         >
@@ -85,7 +85,7 @@ export default function Navbar({
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <nav className="md:hidden border-t border-term-green/15 px-4 py-2 crt-on" aria-label="Main">
+        <nav className="lg:hidden border-t border-term-green/15 px-4 py-2 crt-on" aria-label="Main">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.id);
             return (

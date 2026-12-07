@@ -2,10 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
-const GLYPHS =
-  "アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF<>/{}[]$#JL";
+// Half-width katakana, digits and a few Latin glyphs, like the film's code.
+const GLYPHS = "ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ012345789Z:・.\"=*+-<>¦|";
+const pick = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
-// Canvas "digital rain". Draws one static frame when reduced motion is requested.
+// Canvas digital rain. Each column falls at its own speed with a white-hot
+// leading glyph; trail glyphs fade to deep green and occasionally mutate in place.
 export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }) {
   const canvasRef = useRef(null);
 
@@ -15,11 +17,19 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
     const ctx = canvas.getContext("2d");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let drops = [];
+    let columns = [];
     let width = 0;
     let height = 0;
+    let rows = 0;
     let rafId = 0;
     let last = 0;
+
+    const newColumn = (startAbove) => ({
+      y: startAbove ? -Math.random() * rows : Math.random() * rows,
+      speed: 0.35 + Math.random() * 0.75,
+      length: 8 + Math.floor(Math.random() * 22),
+      glyphs: Array.from({ length: rows + 40 }, pick),
+    });
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -28,29 +38,55 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const columns = Math.ceil(width / fontSize);
-      drops = Array.from({ length: columns }, () => Math.floor(Math.random() * -(height / fontSize)));
-      ctx.fillStyle = "#030603";
-      ctx.fillRect(0, 0, width, height);
+      rows = Math.ceil(height / fontSize);
+      const count = Math.ceil(width / fontSize);
+      columns = Array.from({ length: count }, () => newColumn(false));
     };
 
     const draw = () => {
-      ctx.fillStyle = "rgba(3, 6, 3, 0.09)";
+      ctx.fillStyle = "#000";
       ctx.fillRect(0, 0, width, height);
-      ctx.font = `${fontSize}px monospace`;
+      ctx.font = `${fontSize}px "MS Gothic", "Hiragino Kaku Gothic Pro", monospace`;
+      ctx.textBaseline = "top";
 
-      for (let i = 0; i < drops.length; i++) {
-        const y = drops[i] * fontSize;
-        if (y > 0) {
-          const char = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-          // Bright head, green trail is produced by the fade fill above.
-          ctx.fillStyle = Math.random() > 0.96 ? "#e6ffee" : "#3dff7f";
-          ctx.fillText(char, i * fontSize, y);
+      for (let i = 0; i < columns.length; i++) {
+        const col = columns[i];
+        const head = Math.floor(col.y);
+        const x = i * fontSize;
+
+        for (let k = 0; k < col.length; k++) {
+          const row = head - k;
+          if (row < 0 || row > rows) continue;
+          if (Math.random() > 0.985) col.glyphs[row] = pick();
+          const glyph = col.glyphs[row];
+          const fade = 1 - k / col.length;
+
+          if (k === 0) {
+            ctx.fillStyle = "#f2fff4";
+            ctx.shadowColor = "#00ff41";
+            ctx.shadowBlur = 8;
+          } else {
+            ctx.shadowBlur = 0;
+            ctx.fillStyle =
+              k < 3 ? `rgba(160,255,180,${fade})` : `rgba(0,${Math.round(143 + 112 * fade)},${Math.round(17 + 48 * fade)},${fade})`;
+          }
+
+          // The film's code is mirrored; flip each glyph horizontally.
+          ctx.save();
+          ctx.translate(x + fontSize, row * fontSize);
+          ctx.scale(-1, 1);
+          ctx.fillText(glyph, 0, 0);
+          ctx.restore();
         }
-        if (y > height && Math.random() > 0.975) drops[i] = 0;
-        drops[i]++;
+
+        col.y += col.speed;
+        if (head - col.length > rows) columns[i] = newColumn(true);
       }
+      ctx.shadowBlur = 0;
     };
+
+    // With reduced motion the rain still falls, just three times slower.
+    const frameMs = reduceMotion ? speed * 3 : speed;
 
     const loop = (t) => {
       if (t - last > frameMs) {
@@ -59,9 +95,6 @@ export default function MatrixRain({ className = "", fontSize = 16, speed = 55 }
       }
       rafId = requestAnimationFrame(loop);
     };
-
-    // With reduced motion the rain still falls, just three times slower.
-    const frameMs = reduceMotion ? speed * 3 : speed;
 
     resize();
     rafId = requestAnimationFrame(loop);
