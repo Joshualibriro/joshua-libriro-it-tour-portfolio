@@ -93,6 +93,75 @@ html.theme-switching *::after {
     inset 0 0 40px rgb(var(--term-green) / 0.03);
 }
 
+/* ---------- Projects: Chrome-style browser tabs ---------- */
+.chrome-strip {
+  scrollbar-width: none;
+}
+.chrome-strip::-webkit-scrollbar {
+  display: none;
+}
+.chrome-tab {
+  position: relative;
+  border-radius: 8px 8px 0 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.chrome-tab:focus-visible {
+  outline-offset: -2px;
+}
+.chrome-tab[aria-selected="false"]:hover {
+  background: rgb(var(--term-panel) / 0.55);
+}
+/* The selected tab joins the page below it, with Chrome's curved feet. */
+.chrome-tab[aria-selected="true"] {
+  background: rgb(var(--term-panel));
+  z-index: 1;
+}
+.chrome-tab[aria-selected="true"]::before,
+.chrome-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+.chrome-tab[aria-selected="true"]::before {
+  left: -8px;
+  background: radial-gradient(circle at 0 0, transparent 7.5px, rgb(var(--term-panel)) 8px);
+}
+.chrome-tab[aria-selected="true"]::after {
+  right: -8px;
+  background: radial-gradient(circle at 100% 0, transparent 7.5px, rgb(var(--term-panel)) 8px);
+}
+/* Thin dividers between unselected neighbours, hidden next to the selected tab. */
+.chrome-tab[aria-selected="false"] + .chrome-tab[aria-selected="false"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 30%;
+  height: 40%;
+  width: 1px;
+  background: rgb(var(--term-line));
+}
+/* Loading ring in place of the favicon while a tab "loads". */
+.tab-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid rgb(var(--term-green) / 0.25);
+  border-top-color: rgb(var(--term-green));
+  animation: logo-spin 0.7s linear infinite;
+}
+/* Page content resolves out of the rain: from blurred and faint to sharp. */
+.matrix-resolve {
+  animation: matrix-resolve 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes matrix-resolve {
+  0% { opacity: 0; filter: blur(4px); transform: translateY(6px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; filter: blur(0); transform: none; }
+}
+
 /* ---------- CRT overlay: scanlines + vignette + flicker ---------- */
 .crt-overlay {
   position: fixed;
@@ -365,6 +434,9 @@ html.theme-switching *::after {
   }
   .rain-flood {
     animation: fade-in 0.4s ease-out both;
+  }
+  .matrix-resolve {
+    animation: fade-in 0.3s ease-out both;
   }
 }
 @keyframes fade-in {
