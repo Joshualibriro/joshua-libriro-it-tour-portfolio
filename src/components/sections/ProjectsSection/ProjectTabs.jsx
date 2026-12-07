@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Globe, RotateCw, Smartphone, SquareTerminal } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Globe, RotateCw, Smartphone, SquareTerminal } from "lucide-react";
 import MatrixBurst from "@/components/ui/MatrixBurst/MatrixBurst";
 
 // ASCII only: the display font (VT323) is monospaced, so the scrambled title
@@ -83,6 +83,59 @@ export default function ProjectTabs({ projects }) {
     else if (strip.scrollLeft < right) strip.scrollTo({ left: right, behavior: "smooth" });
   }, [index]);
 
+  // Which way the strip can still scroll; drives the arrow buttons and edge fades.
+  const [scroll, setScroll] = useState({ left: false, right: false });
+  const updateScroll = useCallback(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const max = strip.scrollWidth - strip.clientWidth;
+    setScroll({ left: strip.scrollLeft > 2, right: strip.scrollLeft < max - 2 });
+  }, []);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    updateScroll();
+    const observer = new ResizeObserver(updateScroll);
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, [updateScroll]);
+
+  const scrollTabs = (direction) => {
+    const strip = stripRef.current;
+    strip?.scrollBy({ left: direction * strip.clientWidth * 0.7, behavior: "smooth" });
+  };
+
+  // Drag the strip sideways with the mouse (touch screens already swipe).
+  // A drag must not count as a click on the tab it started on.
+  const drag = useRef({ active: false, moved: false, x: 0, left: 0 });
+  const onStripPointerDown = (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const strip = stripRef.current;
+    drag.current = { active: true, moved: false, x: event.clientX, left: strip.scrollLeft };
+    const move = (e) => {
+      const dx = e.clientX - drag.current.x;
+      if (!drag.current.moved && Math.abs(dx) < 5) return;
+      drag.current.moved = true;
+      strip.classList.add("is-dragging");
+      strip.scrollLeft = drag.current.left - dx;
+    };
+    const up = () => {
+      drag.current.active = false;
+      strip.classList.remove("is-dragging");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const onStripClickCapture = (event) => {
+    if (!drag.current.moved) return;
+    drag.current.moved = false;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   const go = (next) => {
     const i = (next + projects.length) % projects.length;
     open(i);
@@ -98,41 +151,58 @@ export default function ProjectTabs({ projects }) {
 
   return (
     <div className="border border-term-green/30 bg-term-void box-glow">
-      {/* Tab strip */}
-      <div
-        ref={stripRef}
-        role="tablist"
-        aria-label="Projects"
-        onKeyDown={onTabKey}
-        className="chrome-strip flex items-end gap-0 overflow-x-auto px-3 pt-2"
-      >
-        {projects.map((p, i) => {
-          const selected = i === index;
-          const TabIcon = iconFor(p.type);
-          return (
-            <button
-              key={p.id}
-              ref={(el) => (tabRefs.current[i] = el)}
-              id={`project-tab-${p.id}`}
-              role="tab"
-              type="button"
-              aria-selected={selected}
-              aria-controls="project-panel"
-              tabIndex={selected ? 0 : -1}
-              onClick={() => open(i)}
-              className={`chrome-tab group flex-none flex items-center gap-2 w-40 sm:w-48 h-9 px-3 text-left text-xs transition-colors ${
-                selected ? "text-term-green" : "text-term-dim hover:text-term-glow"
-              }`}
-            >
-              {selected && loading ? (
-                <span className="tab-spinner shrink-0" aria-hidden="true" />
-              ) : (
-                <TabIcon size={14} className="shrink-0" aria-hidden="true" />
-              )}
-              <span className="truncate">{p.title}</span>
-            </button>
-          );
-        })}
+      {/* Tab strip, with scroll arrows at each end when the tabs overflow */}
+      <div className="flex items-end">
+        {(scroll.left || scroll.right) && (
+          <StripArrow label="Scroll tabs left" disabled={!scroll.left} onClick={() => scrollTabs(-1)}>
+            <ChevronLeft size={16} />
+          </StripArrow>
+        )}
+        <div
+          ref={stripRef}
+          role="tablist"
+          aria-label="Projects"
+          onKeyDown={onTabKey}
+          onScroll={updateScroll}
+          onPointerDown={onStripPointerDown}
+          onClickCapture={onStripClickCapture}
+          data-fade-left={scroll.left || undefined}
+          data-fade-right={scroll.right || undefined}
+          className="chrome-strip flex-1 min-w-0 flex items-end gap-0 overflow-x-auto px-3 pt-2"
+        >
+          {projects.map((p, i) => {
+            const selected = i === index;
+            const TabIcon = iconFor(p.type);
+            return (
+              <button
+                key={p.id}
+                ref={(el) => (tabRefs.current[i] = el)}
+                id={`project-tab-${p.id}`}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                aria-controls="project-panel"
+                tabIndex={selected ? 0 : -1}
+                onClick={() => open(i)}
+                className={`chrome-tab group flex-none flex items-center gap-2 w-40 sm:w-48 h-9 px-3 text-left text-xs transition-colors ${
+                  selected ? "text-term-green" : "text-term-dim hover:text-term-glow"
+                }`}
+              >
+                {selected && loading ? (
+                  <span className="tab-spinner shrink-0" aria-hidden="true" />
+                ) : (
+                  <TabIcon size={14} className="shrink-0" aria-hidden="true" />
+                )}
+                <span className="truncate">{p.title}</span>
+              </button>
+            );
+          })}
+        </div>
+        {(scroll.left || scroll.right) && (
+          <StripArrow label="Scroll tabs right" disabled={!scroll.right} onClick={() => scrollTabs(1)}>
+            <ChevronRight size={16} />
+          </StripArrow>
+        )}
       </div>
 
       {/* Toolbar + page */}
@@ -224,6 +294,24 @@ export default function ProjectTabs({ projects }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// Chrome-style arrow at one end of the tab strip. Mouse and touch users have
+// the arrows; keyboard users move between tabs with the arrow keys instead.
+function StripArrow({ label, disabled, onClick, children }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      tabIndex={-1}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid place-items-center w-8 h-8 mb-0.5 mx-1 shrink-0 rounded-full text-term-dim hover:text-term-green hover:bg-term-green/10 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-term-dim transition-colors"
+    >
+      {children}
+    </button>
   );
 }
 

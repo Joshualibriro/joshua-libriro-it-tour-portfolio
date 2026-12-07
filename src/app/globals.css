@@ -100,6 +100,29 @@ html.theme-switching *::after {
 .chrome-strip::-webkit-scrollbar {
   display: none;
 }
+/* Soft fade on the side(s) that still have tabs to scroll to. */
+.chrome-strip[data-fade-left] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px);
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+.chrome-strip[data-fade-right] {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 28px);
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+.chrome-strip[data-fade-left][data-fade-right] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+@media (pointer: fine) {
+  .chrome-strip {
+    cursor: grab;
+  }
+}
+.chrome-strip.is-dragging,
+.chrome-strip.is-dragging .chrome-tab {
+  cursor: grabbing;
+  user-select: none;
+}
 .chrome-tab {
   position: relative;
   border-radius: 8px 8px 0 0;
