@@ -55,7 +55,7 @@ export const SKILL_GROUPS = [
   },
   {
     category: "Tools and Workflow",
-    items: ["Git", "GitHub", "Visual Studio Code", "npm"],
+    items: ["Git", "GitHub", "Visual Studio Code", "npm", "Artificial Intelligence (AI)"],
   },
   {
     category: "Integration",

@@ -85,22 +85,30 @@ export default function Navbar({
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <nav className="lg:hidden border-t border-term-green/15 px-4 py-2 crt-on" aria-label="Main">
-          {NAV_ITEMS.map((item) => {
+        <nav className="lg:hidden border-t border-term-green/15 px-4 py-2 menu-drop" aria-label="Main">
+          {NAV_ITEMS.map((item, i) => {
             const active = isActive(item.id);
             return (
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.id)}
                 aria-current={active ? "page" : undefined}
-                className={`w-full text-left py-3 text-sm border-b border-term-line/60 last:border-b-0 ${
-                  active ? "text-term-green" : "text-term-glow/60"
+                style={{ animationDelay: `${i * 35}ms` }}
+                className={`menu-item group w-full text-left py-3 text-sm border-b border-term-line/60 last:border-b-0 transition-colors duration-200 ${
+                  active ? "text-term-green" : "text-term-glow/60 hover:text-term-glow"
                 }`}
               >
-                <span className={active ? "" : "invisible"} aria-hidden="true">
-                  &gt;{" "}
+                <span className="inline-flex items-center transition-transform duration-200 ease-out group-hover:translate-x-1">
+                  <span
+                    aria-hidden="true"
+                    className={`mr-2 transition-opacity duration-200 ${
+                      active ? "opacity-100" : "opacity-0 group-hover:opacity-60"
+                    }`}
+                  >
+                    &gt;
+                  </span>
+                  {item.label}
                 </span>
-                {item.label}
               </button>
             );
           })}
