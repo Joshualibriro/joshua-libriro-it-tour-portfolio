@@ -64,6 +64,7 @@ export default function JournalSection({ searchQuery, onSearchChange, onReadEntr
               <div className="grid grid-cols-1 md:grid-cols-2 border-b border-term-line">
                 {STOPS.map((stop, i) => {
                   const amber = stop.tone === "amber";
+                  const notes = entry.fieldNotes?.find((n) => n.company === stop.name);
                   return (
                     <div
                       key={stop.name}
@@ -80,6 +81,32 @@ export default function JournalSection({ searchQuery, onSearchChange, onReadEntr
                         {stop.name}
                       </h3>
                       <p className="text-xs text-term-dim mt-2">{stop.detail}</p>
+                      {notes && (
+                        <a
+                          href={notes.image}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group mt-4 flex items-center gap-3 w-fit"
+                        >
+                          <img
+                            src={notes.image}
+                            alt={notes.imageAlt}
+                            loading="lazy"
+                            className={`w-16 aspect-[3/4] object-cover object-top border transition-colors ${
+                              amber
+                                ? "border-term-amber/40 group-hover:border-term-amber"
+                                : "border-term-green/40 group-hover:border-term-green"
+                            }`}
+                          />
+                          <span
+                            className={`text-xs group-hover:text-term-glow transition-colors ${
+                              amber ? "text-term-amber" : "text-term-green"
+                            }`}
+                          >
+                            [ View handwritten notes ]
+                          </span>
+                        </a>
+                      )}
                     </div>
                   );
                 })}

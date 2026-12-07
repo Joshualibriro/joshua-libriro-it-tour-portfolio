@@ -29,6 +29,22 @@ export default function JournalModal({ entry, onClose }) {
           {entry.reflection}
         </div>
 
+        {entry.fieldNotes?.map((notes) => (
+          <figure key={notes.image} className="space-y-2">
+            <figcaption className="text-xs text-term-green">
+              cat ~/notes/{notes.company}: handwritten notes
+            </figcaption>
+            <a href={notes.image} target="_blank" rel="noopener noreferrer" className="block w-fit">
+              <img
+                src={notes.image}
+                alt={notes.imageAlt}
+                loading="lazy"
+                className="w-full max-w-sm border border-term-green/40 hover:border-term-green transition-colors"
+              />
+            </a>
+          </figure>
+        ))}
+
         <p className="text-xs text-term-dim">(END) press Esc to close</p>
       </div>
     </ModalShell>
